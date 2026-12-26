@@ -1,27 +1,31 @@
 
-const API_URL = "YOUR_API_INVOKE_URL";
+const API_URL = "https://hebxq19xs0.execute-api.ap-south-1.amazonaws.com";
 
 const taskInput = document.getElementById("taskInput");
-const addTaskBtn = document.getElementById("addTaskBtn");
+const addTaskBtn = document.getElementById("addButton");
 const taskList = document.getElementById("taskList");
 
-// Load tasks from DynamoDB
+// Load tasks from AWS DynamoDB
 async function loadTasks() {
     try {
         const response = await fetch(`${API_URL}/tasks`);
+
+        if (!response.ok) {
+            throw new Error("Failed to load tasks");
+        }
+
         const tasks = await response.json();
 
         taskList.innerHTML = "";
 
-        tasks.forEach(task => {
-            displayTask(task);
-        });
+        tasks.forEach(task => displayTask(task));
+
     } catch (error) {
         console.error("Error loading tasks:", error);
     }
 }
 
-// Display a task
+// Display task
 function displayTask(task) {
     const li = document.createElement("li");
 
@@ -36,6 +40,7 @@ function displayTask(task) {
 
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "Delete";
+
     deleteBtn.onclick = () => deleteTask(task.taskId);
 
     li.appendChild(span);
@@ -44,7 +49,7 @@ function displayTask(task) {
     taskList.appendChild(li);
 }
 
-// Add a new task
+// Add task to AWS
 async function addTask() {
     const title = taskInput.value.trim();
 
@@ -67,17 +72,18 @@ async function addTask() {
         }
 
         taskInput.value = "";
-        loadTasks();
+        await loadTasks();
+
     } catch (error) {
         console.error("Error adding task:", error);
         alert("Could not add task");
     }
 }
 
-// Update task completion
+// Update task status
 async function updateTask(taskId, completed) {
     try {
-        await fetch(`${API_URL}/tasks/${taskId}`, {
+        const response = await fetch(`${API_URL}/tasks/${taskId}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -85,67 +91,37 @@ async function updateTask(taskId, completed) {
             body: JSON.stringify({ completed })
         });
 
-        loadTasks();
+        if (!response.ok) {
+            throw new Error("Failed to update task");
+        }
+
+        await loadTasks();
+
     } catch (error) {
         console.error("Error updating task:", error);
     }
 }
 
-// Delete a task
+// Delete task
 async function deleteTask(taskId) {
     try {
-        await fetch(`${API_URL}/tasks/${taskId}`, {
+        const response = await fetch(`${API_URL}/tasks/${taskId}`, {
             method: "DELETE"
         });
 
-        loadTasks();
+        if (!response.ok) {
+            throw new Error("Failed to delete task");
+        }
+
+        await loadTasks();
+
     } catch (error) {
         console.error("Error deleting task:", error);
     }
 }
 
+// Add button click event
 addTaskBtn.addEventListener("click", addTask);
 
-// Load saved tasks when page opens
+// Load tasks when website opens
 loadTasks();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
